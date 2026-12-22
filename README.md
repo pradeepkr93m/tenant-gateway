@@ -163,7 +163,7 @@ GATEWAY_URL=http://localhost:8080 UPSTREAM_URL=http://localhost:9000 RATE=2000 n
 
 ## Not covered or not verified
 
-- **`docker compose up` was not run locally.** The development machine has no Docker daemon. The compose file and Dockerfile run in the CI `compose-smoke` job, which only runs once the repository is pushed. Locally, every component ran as a separate process against Postgres 16 and Redis 8.12, and the same smoke test (`scripts/smoke.ts`) passed against that setup.
+- **`docker compose up` has only run in CI.** The development machine has no Docker daemon. The CI `compose-smoke` job builds the image, starts the stack with `docker compose up --build`, and runs the end-to-end smoke test (`scripts/smoke.ts`) against the containers; it passed on the first push. Locally, every component ran as a separate process against Postgres 16 and Redis 8.12, and the same smoke test passed there too.
 - **No real OAuth2 provider.** The JWT tests use a local JWKS server with generated RS256 keys. The verification code is standard `jose` `jwtVerify` with a remote JWKS, but no Auth0, Okta or Cognito tenant was used.
 - **Stripe is not called.** The CSV is shaped for a meter-event import (event name, customer id, value, identifier, timestamp); uploading it is left to the billing system.
 - **No per-IP pre-auth throttling, WebSocket proxying, or request-body size limits per plan.**
