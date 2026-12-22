@@ -1,0 +1,29 @@
+{
+  "mode": "saturation",
+  "offeredRate": null,
+  "measuredAt": "2026-12-22T14:49:43.405Z",
+  "machine": "Apple M5 x10, 16 GiB, darwin 27.3.0, node v24.24.0",
+  "concurrency": 16,
+  "durationSeconds": 20,
+  "direct": {
+    "requests": 2440622,
+    "non2xx": 0,
+    "rps": 122030,
+    "p50": 0.125,
+    "p95": 0.163,
+    "p99": 0.217
+  },
+  "viaGateway": {
+    "requests": 487991,
+    "non2xx": 0,
+    "rps": 24399,
+    "p50": 0.59,
+    "p95": 0.81,
+    "p99": 3.289
+  },
+  "overheadMs": {
+    "p50": 0.465,
+    "p95": 0.647,
+    "p99": 3.072
+  }
+}

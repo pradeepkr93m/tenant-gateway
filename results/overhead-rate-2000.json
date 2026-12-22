@@ -1,0 +1,29 @@
+{
+  "mode": "rate-2000",
+  "offeredRate": 2000,
+  "measuredAt": "2026-12-22T14:50:33.551Z",
+  "machine": "Apple M5 x10, 16 GiB, darwin 27.3.0, node v24.24.0",
+  "concurrency": 16,
+  "durationSeconds": 20,
+  "direct": {
+    "requests": 40019,
+    "non2xx": 0,
+    "rps": 2000,
+    "p50": 0.138,
+    "p95": 0.309,
+    "p99": 0.396
+  },
+  "viaGateway": {
+    "requests": 40016,
+    "non2xx": 0,
+    "rps": 2000,
+    "p50": 0.413,
+    "p95": 0.732,
+    "p99": 1.06
+  },
+  "overheadMs": {
+    "p50": 0.275,
+    "p95": 0.423,
+    "p99": 0.664
+  }
+}

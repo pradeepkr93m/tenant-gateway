@@ -1,0 +1,42 @@
+{
+  "name": "tenant-gateway",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Multi-tenant API gateway: API keys + OAuth2/JWT, Redis rate limits and quotas, async usage metering, shadow-mode rollout.",
+  "license": "MIT",
+  "type": "module",
+  "workspaces": [
+    "admin"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json && cp src/limiter/limiter.lua dist/src/limiter/limiter.lua",
+    "build:admin": "npm run build -w admin",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "migrate": "node dist/src/migrate.js",
+    "seed": "node dist/scripts/seed.js",
+    "start": "node dist/src/main.js",
+    "start:upstream": "node dist/upstream/main.js",
+    "dev": "tsx watch src/main.ts",
+    "test": "vitest run",
+    "bench": "node dist/bench/overhead.js",
+    "smoke": "node dist/scripts/smoke.js"
+  },
+  "dependencies": {
+    "@fastify/static": "^11.0.0",
+    "fastify": "^5.12.10",
+    "ioredis": "^6.2.0",
+    "jose": "^6.3.1",
+    "pg": "^8.23.1",
+    "undici": "^8.14.1"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "@types/pg": "^8.23.1",
+    "tsx": "^4.23.16",
+    "typescript": "^7.1.2",
+    "vitest": "^5.1.2"
+  }
+}

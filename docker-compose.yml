@@ -1,0 +1,82 @@
+# docker compose up --build
+#   gateway   http://localhost:8080   (admin UI at /ui/, token: dev-admin-token)
+#   upstream  internal only: reachable from the gateway, not published to the host
+# Demo API keys: docker compose logs seed
+name: tenant-gateway
+
+x-gateway-env: &gateway-env
+  DATABASE_URL: postgres://gateway:gateway@postgres:5432/gateway
+  REDIS_URL: redis://redis:6379
+  KEY_PEPPER: ${KEY_PEPPER:-dev-only-pepper-change-me}
+  UPSTREAM_SIGNING_SECRET: ${UPSTREAM_SIGNING_SECRET:-dev-only-upstream-secret}
+  ADMIN_TOKEN: ${ADMIN_TOKEN:-dev-admin-token}
+  LEGACY_KEY_HEADER: x-merchant-key
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: gateway
+      POSTGRES_PASSWORD: gateway
+      POSTGRES_DB: gateway
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U gateway"]
+      interval: 2s
+      retries: 30
+
+  redis:
+    image: redis:7-alpine
+    command: ["redis-server", "--save", "", "--appendonly", "no"]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 2s
+      retries: 30
+
+  migrate:
+    build: .
+    image: tenant-gateway:local
+    command: ["node", "dist/src/migrate.js"]
+    environment: *gateway-env
+    depends_on:
+      postgres: { condition: service_healthy }
+
+  seed:
+    build: .
+    image: tenant-gateway:local
+    command: ["node", "dist/scripts/seed.js"]
+    environment:
+      <<: *gateway-env
+      SAMPLE_UPSTREAM_URL: http://upstream:9000
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+
+  upstream:
+    build: .
+    image: tenant-gateway:local
+    command: ["node", "dist/upstream/main.js"]
+    environment:
+      PORT: "9000"
+      UPSTREAM_DATABASE_URL: postgres://sample_app:sample_app@postgres:5432/gateway
+      UPSTREAM_SIGNING_SECRET: ${UPSTREAM_SIGNING_SECRET:-dev-only-upstream-secret}
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:9000/healthz').then(r=>process.exit(r.ok?0:1),()=>process.exit(1))"]
+      interval: 2s
+      retries: 30
+
+  gateway:
+    build: .
+    image: tenant-gateway:local
+    environment:
+      <<: *gateway-env
+      PORT: "8080"
+    ports: ["8080:8080"]
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+      redis: { condition: service_healthy }
+      upstream: { condition: service_healthy }
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:8080/readyz').then(r=>process.exit(r.ok?0:1),()=>process.exit(1))"]
+      interval: 2s
+      retries: 30
